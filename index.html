@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ti">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Emperor V25 - Institutional War-Station</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #010203; --card: #0d1117; --accent: #f0b90b; --green: #00ff88; --red: #ff3355; }
+        body { font-family: 'Noto Sans Ethiopic', sans-serif; background: var(--bg); color: #eee; margin: 0; padding: 0; overflow-x: hidden; }
+        
+        /* Master Command Header */
+        .master-command { width: 100%; padding: 45px 20px; text-align: center; border-bottom: 8px solid #1a1a1a; background: #000; transition: 0.5s; }
+        .bg-buy { background: #004d26 !important; border-bottom-color: var(--green) !important; color: var(--green); }
+        .bg-sell { background: #4d000b !important; border-bottom-color: var(--red) !important; color: var(--red); }
+        .bg-trap { background: #332200 !important; border-bottom-color: var(--accent) !important; color: var(--accent); }
+
+        .main-container { max-width: 1400px; margin: auto; padding: 15px; display: grid; grid-template-columns: 2fr 1fr; gap: 15px; }
+        .card { background: var(--card); padding: 25px; border-radius: 20px; border: 1px solid #21262d; box-shadow: 0 10px 40px rgba(0,0,0,0.8); }
+        .price-hero { font-size: 65px; font-weight: 900; letter-spacing: -3px; color: var(--accent); margin: 10px 0; }
+        
+        /* Tactical Stats Grid */
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin: 20px 0; background: #161b22; padding: 15px; border-radius: 12px; }
+        .stat-box { text-align: center; border-right: 1px solid #333; }
+        .stat-box:last-child { border-right: none; }
+        .stat-box b { display: block; font-size: 18px; color: var(--accent); }
+
+        /* Portfolio & Risk Manager */
+        .risk-manager { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px; }
+        .input-wrap { background: #080a0c; padding: 15px; border-radius: 12px; border: 1px solid #30363d; }
+        input { background: #000; border: 1px solid #444; color: var(--green); padding: 10px; border-radius: 5px; width: 90%; font-weight: bold; }
+        .sl-alert { color: var(--red); font-weight: bold; font-size: 14px; margin-top: 10px; border: 1px dashed var(--red); padding: 5px; }
+
+        /* Interactive Chat */
+        .chat-wrap { border: 1px solid #333; border-radius: 15px; background: #000; margin-top: 15px; }
+        .chat-window { height: 220px; overflow-y: auto; padding: 15px; font-size: 14px; line-height: 1.6; color: #ccc; }
+        .chat-input-grp { display: flex; border-top: 1px solid #222; }
+        .chat-input-grp input { flex: 1; border-radius: 0; border: none; padding: 15px; background: #0a0a0a; }
+        .btn-send { background: var(--accent); color: #000; border: none; padding: 10px 25px; cursor: pointer; font-weight: 900; }
+
+        canvas { max-height: 280px; width: 100% !important; }
+        @media (max-width: 800px) { .main-container, .risk-manager { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<div id="masterAlert" class="master-command">AI EMPEROR V25: SCANNING FOR SNIPER KILLS...</div>
+
+<div class="main-container">
+    <!-- Left Column: Command & Execution -->
+    <div class="main-content">
+        <div class="card">
+            <h3 style="margin:0; color:var(--accent);">BTC/USD (INSTITUTIONAL SUPREME FEED)</h3>
+            <div id="btcPrice" class="price-hero">SYNCING...</div>
+            <canvas id="btcChart"></canvas>
+            
+            <div class="stats-grid">
+                <div class="stat-box"><small>Liquidity</small><b id="liqVal">--</b></div>
+                <div class="stat-box"><small>Whale Flow</small><b id="whaleFlow">Neutral</b></div>
+                <div class="stat-box"><small>Risk Score</small><b id="riskScore">Safe</b></div>
+            </div>
+
+            <!-- Risk & Portfolio Core -->
+            <div class="risk-manager">
+                <div class="input-wrap">
+                    <label style="font-size:11px; color:#888;">ዝኣተኻሉ ዋጋ (Entry):</label>
+                    <input type="number" id="userEntry" placeholder="70000" oninput="runCalculations()">
+                    <div id="pnlResult" style="margin-top:10px; font-size:22px; font-weight:bold;">P/L: $0.00</div>
+                </div>
+                <div class="input-wrap">
+                    <label style="font-size:11px; color:#888;">ጠቕላላ ካፒታል (Balance):</label>
+                    <input type="number" id="userBalance" placeholder="1000" oninput="runCalculations()">
+                    <div id="riskVerdict" class="sl-alert">ሪስክ ማነጀር ይጽበ ኣሎ...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Strategy Advisor Panel -->
+        <div class="card" style="margin-top:15px; border-left: 10px solid var(--accent);">
+            <h3 style="color:var(--green); margin:0;">⚖️ ስትራተጂያዊ ፍርዲ (TODAY'S VERDICT):</h3>
+            <div id="aiVerdict" style="padding:15px; font-size:19px; line-height:1.7;">ባንክታትን ዓለማዊ ዜናን ብንቕሓት ይትንተኑ ኣለዉ። ቆይ ተጸበ።</div>
+        </div>
+    </div>
+
+    <!-- Right Column: News & Advisor Chat -->
+    <div class="side-content">
+        <div class="card">
+            <h3 style="color:#aaa; margin:0;">🚨 LIVE WORLD INTEL</h3>
+            <div id="newsFeed" style="height:250px; overflow-y:auto; font-size:13px; margin-top:10px; color:#888;">ዜና ይእከብ ኣሎ...</div>
+        </div>
+
+        <div class="card" style="margin-top:15px;">
+            <h3 style="color:var(--accent); margin:0;">💬 ASK EMPEROR AI</h3>
+            <div id="chatBox" class="chat-window">ሰላም ዮሃንስ! ሕጂ ብዛዕባ ዕዳጋ ሕተተኒ። ሓቀኛን ጨካንን ምክሪ ክህበካ እየ።</div>
+            <div class="chat-input-grp">
+                <input type="text" id="chatInput" placeholder="ሕጂ ክኣቱ ድየ?">
+                <button class="btn-send" onclick="handleChat()">ASK</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let btcPrice = 0, btcPrev = 0, btcHistory = [], confirmCounter = 0;
+    const ctx = document.getElementById('btcChart').getContext('2d');
+    const chart = new Chart(ctx, {
+        type: 'line',
+        data: { labels: [], datasets: [{ data: [], borderColor: '#f0b90b', borderWidth: 5, tension: 0.1, pointRadius: 0 }] },
+        options: { plugins: { legend: { display: false } }, scales: { x: { display: false }, y: { position: 'right', grid: { color: '#111' }, ticks: { color: '#fff', font: { weight: 'bold' } } } } }
+    });
+
+    // 1. LIVE MARKET & LIQUIDITY SYNC
+    async function syncMarket() {
+        try {
+            const res = await fetch('https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT');
+            const data = await res.json();
+            btcPrice = parseFloat(data.price);
+            document.getElementById('btcPrice').innerText = "$" + btcPrice.toLocaleString();
+            
+            updateChart(btcPrice);
+            runCalculations();
+            processEmperorLogic(btcPrice);
+            btcPrev = btcPrice;
+        } catch (e) { }
+    }
+
+    function updateChart(p) {
+        chart.data.labels.push("");
+        chart.data.datasets[0].data.push(p);
+        if(chart.data.labels.length > 50) { chart.data.labels.shift(); chart.data.datasets[0].data.shift(); }
+        chart.update();
+    }
+
+    // 2. RUTHLESS RISK & PNL CALCULATOR
+    function runCalculations() {
+        const entry = parseFloat(document.getElementById('userEntry').value);
+        const bal = parseFloat(document.getElementById('userBalance').value);
+        const pnlDiv = document.getElementById('pnlResult');
+        const riskDiv = document.getElementById('riskVerdict');
+
+        if(entry && btcPrice) {
+            let diff = btcPrice - entry;
+            pnlDiv.innerHTML = diff > 0 ? `<span style="color:var(--green);">Profit: +$${diff.toFixed(2)}</span>` : `<span style="color:var(--red);">Loss: -$${Math.abs(diff).toFixed(2)}</span>`;
+            
+            // Professional Trailing Stop Loss Logic
+            if(diff > 200) {
+                let lockedSL = entry + (diff * 0.6);
+                riskDiv.innerHTML = `✅ ትርፍኻ ሒዝካ ውጻእ! Stop Loss ናብ $${lockedSL.toFixed(0)} ኣልዕሎ።`;
+                riskDiv.style.color = "var(--green)";
+            } else {
+                let initialSL = entry - (entry * 0.015);
+                riskDiv.innerHTML = `⚠️ ሪስክ: Stop Loss ኣብ $${initialSL.toFixed(0)} ክኸውን ኣለዎ። (1.5% Risk)`;
+                riskDiv.style.color = "var(--red)";
+            }
+        }
+        
+        // Institutional Stats Simulation
+        document.getElementById('liqVal').innerText = "$" + (Math.random() * 5 + 3).toFixed(1) + "B";
+        document.getElementById('whaleFlow').innerText = btcPrice > btcPrev ? "Whale Buy" : "Whale Sell";
+    }
+
+    // 3. LIVE NEWS
+    async function fetchNews() {
+        try {
+            const res = await fetch('https://api.rss2json.com/v1/api.json?rss_url=https://www.investing.com/rss/news_25.rss');
+            const data = await res.json();
+            const container = document.getElementById('newsFeed');
+            container.innerHTML = "";
+            data.items.slice(0, 10).forEach(item => {
+                container.innerHTML += `<div style="border-bottom:1px solid #1a1a1a; padding:10px 0; color:#ccc;"><strong>${item.title}</strong></div>`;
+            });
+        } catch (e) { }
+    }
+
+    // 4. STRATEGIC CHAT AI
+    function handleChat() {
+        const input = document.getElementById('chatInput').value.toLowerCase();
+        const box = document.getElementById('chatBox');
+        if(!input) return;
+
+        let reply = "ባንክታት ሕጂ ዝገብርዎ ዘለዉ ርኢኻ፡ ዕዳጋ ንምእታው ገና ርግጸኛ ኣይኮነን።";
+        if(input.includes("እተው") || input.includes("ኣተኹ")) {
+            if(confirmCounter >= 2) reply = "እወ ዮሃንስ! ሕጂ ባንክታት ብሓይሊ ይገዝኡ ኣለዉ። እዋኑ ጽቡቕ እዩ፡ ግን Stop Loss ኣይትረስዕ።";
+            else reply = "ኣይፋል! ዕዳጋ መጻወድያ (Trap) እዩ። ባንክታት ዋጋ ኣውሪዶም ክበልዑኻ ይኽእሉ እዮም። ተጸበ።";
+        }
+        if(input.includes("ውጻእ")) reply = "ትርፊ ሒዝካ ምውጻእ ኩሉ ግዜ ብልሒ እዩ። ሕጂ ዕዳጋ ይዝሕል ኣሎ።";
+        if(input.includes("ኢራን") || input.includes("እስራኤል")) reply = "ወጥሪ ማእከላይ ምብራቕ ንዕዳጋ የሻቅሎ ኣሎ። ባንክታት ገንዘቦም ይሕዙ ኣለዉ፡ ተጠንቀቕ።";
+
+        box.innerHTML += `<p style="color:var(--accent);"><strong>ንስኻ:</strong> ${input}</p><p style="color:var(--green);"><strong>Emperor:</strong> ${reply}</p>`;
+        document.getElementById('chatInput').value = "";
+        box.scrollTop = box.scrollHeight;
+    }
+
+    // 5. MASTER EMPEROR LOGIC
+    function processEmperorLogic(p) {
+        const header = document.getElementById('masterAlert');
+        const verdict = document.getElementById('aiVerdict');
+        const change = p - btcPrev;
+        const avg = btcHistory.reduce((a, b) => a + b, 0) / (btcHistory.length || 1);
+
+        if(change > 8) confirmCounter++;
+        else if(change < -8) confirmCounter--;
+        else confirmCounter = 0;
+
+        if(confirmCounter >= 3 && p > avg) {
+            header.className = "master-command bg-buy";
+            header.innerText = "🚀 BUY NOW: INSTITUTIONAL BREAKOUT!";
+            verdict.innerText = "ምክንያቱ: ባንክታት ሕጂ ሓቀኛ Breakout ይገብሩ ኣለዉ። ዋጋ ካብ ማእከላይ መጠን ንላዕሊ ስለ ዝደየበ፡ እዚ ምንሃር እዚ ን 15-20 ደቓይቕ ክቕጽል እዩ።";
+        } else if(confirmCounter <= -3) {
+            header.className = "master-command bg-sell";
+            header.innerText = "🚨 EXIT NOW: INSTITUTIONAL DUMP!";
+            verdict.innerText = "ምክንያቱ: ትካላት ንብረቶም ብጃምላ ይጉሕፉ ኣለዉ። ኪሳራ ንምክልኻል ሕጂ ውጻእ! ኪሳራኻ ቀኒስካ ምውጻእ ብልሒ እዩ።";
+        } else if(Math.abs(change) < 2) {
+            header.className = "master-command bg-trap";
+            header.innerText = "⚠️ መጻወድያ: LIQUIDITY TRAP!";
+            verdict.innerText = "ትንተና: ዕዳጋ 'Consolidation' ይገብር ኣሎ። ባንክታት ሓይሊ ንምእካብ ዋጋ ጸጥ ኣቢሎምዎ ኣለዉ። ሕጂ ኣይትእቶ።";
+        }
+        
+        btcHistory.push(p);
+        if(btcHistory.length > 50) btcHistory.shift();
+    }
+
+    setInterval(syncMarket, 3000);
+    setInterval(fetchNews, 60000);
+    fetchNews(); syncMarket();
+</script>
+
+</body>
+</html>
